@@ -20,7 +20,7 @@ local options = {
   termguicolors = true,                    -- set term gui colors (most terminals support this)
   timeoutlen = 1000,                       -- time to wait for a mapped sequence to complete (in milliseconds)
   undofile = true,                         -- enable persistent undo
-  updatetime = 100,                        -- faster completion (4000ms default)
+  updatetime = 250,                        -- CursorHold delay (4000ms default)
   writebackup = false,                     -- if a file is being edited by another program (or was written to file while editing with another program), it is not allowed to be edited
   expandtab = true,                        -- convert tabs to spaces
   shiftwidth = 2,                          -- the number of spaces inserted for each indentation
@@ -34,7 +34,7 @@ local options = {
   wrap = false,                            -- display lines as one long line
   scrolloff = 8,                           -- Makes sure there are always eight lines of context
   sidescrolloff = 8,                       -- Makes sure there are always eight lines of context
-  laststatus = 0,                          -- Always display the status line
+  laststatus = 0,                          -- no statusline on the dashboard; lualine sets 2 once a file is read
   showcmd = false,                         -- Don't show the command in the last line
   ruler = false,                           -- Don't show the ruler
   guifont = "monospace:h17",               -- the font used in graphical neovim applications
@@ -57,8 +57,6 @@ vim.wo.relativenumber = true
 vim.o.hlsearch = true
 -- Keep signcolumn on by default
 vim.wo.signcolumn = 'yes'
-vim.g.indent_blankline_show_current_context = true
-vim.g.indent_blankline_context_patterns = { 'class', 'function', 'method', 'if', 'while', 'for' }
 
 for k, v in pairs(options) do
   vim.opt[k] = v

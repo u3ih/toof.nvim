@@ -1,7 +1,7 @@
 local function dedupe_ts(client, bufnr)
 	for _, c in ipairs(vim.lsp.get_clients { bufnr = bufnr }) do
 		if c.name == client.name and c.id ~= client.id then
-			client.stop() -- kill the newer duplicate
+			client:stop() -- kill the newer duplicate
 			return
 		end
 	end
@@ -19,7 +19,8 @@ return {
 		end,
 	},
 	{
-		'williamboman/mason.nvim',
+		'mason-org/mason.nvim',
+		cmd = 'Mason',
 		config = true,
 	},
 
@@ -29,8 +30,10 @@ return {
 		cmd = 'LspInfo',
 		event = { 'BufReadPre', 'BufNewFile' },
 		dependencies = {
+			-- mason is lazy; load it first so its bin dir is on PATH before servers start
+			{ 'mason-org/mason.nvim' },
 			{ 'hrsh7th/cmp-nvim-lsp' },
-			{ 'williamboman/mason-lspconfig.nvim' },
+			{ 'mason-org/mason-lspconfig.nvim' },
 			{ 'b0o/schemastore.nvim' },
 			{ 'WhoIsSethDaniel/mason-tool-installer.nvim' }
 		},
@@ -64,25 +67,25 @@ return {
 				vim.keymap.set({ 'n', 'x' }, '<F3>', '<cmd>lua vim.lsp.buf.format({async = true})<cr>', opts)
 				vim.keymap.set('n', '<F4>', '<cmd>lua vim.lsp.buf.code_action()<cr>', opts)
 				vim.keymap.set('n', 'gl', '<cmd>lua vim.diagnostic.open_float()<cr>', opts)
-				vim.keymap.set('n', '[d', '<cmd>lua vim.diagnostic.goto_prev()<cr>', opts)
-				vim.keymap.set('n', ']d', '<cmd>lua vim.diagnostic.goto_next()<cr>', opts)
+				vim.keymap.set('n', '[d', function() vim.diagnostic.jump({ count = -1, float = true }) end, opts)
+				vim.keymap.set('n', ']d', function() vim.diagnostic.jump({ count = 1, float = true }) end, opts)
 			end)
 
-			local lspconfig = vim.lsp.config
-
-			require('mason').setup({})
 			require('mason-tool-installer').setup({
 				ensure_installed = {
 					'prettier',
 				}
 			})
 
+			-- mason-lspconfig v2 accepts exactly two keys: `ensure_installed` and
+			-- `automatic_enable`. `handlers` and `automatic_installation` were removed
+			-- in v2 -- server configs live in the `vim.lsp.config` calls below and are
+			-- enabled by `automatic_enable` (default true) once mason has installed them.
 			require('mason-lspconfig').setup({
-				automatic_installation = true,
 				ensure_installed = {
 					'ts_ls',
 					-- "solidity_ls_nomicfoundation",
-					'eslint@4.8.0',
+					'eslint',
 					'lua_ls',
 					'jsonls',
 					'cssls',
@@ -91,114 +94,108 @@ return {
 					'tailwindcss',
 					'rust_analyzer',
 				},
-				handlers = {
-					lsp_zero.default_setup,
-					lspconfig("lua_ls", {
-						settings = {
-							Lua = {
-								diagnostics = {
-									globals = { "vim", "custom_nvim" },
-								},
-								workspace = {
-									library = vim.api.nvim_get_runtime_file("", true),
-									checkThirdParty = false,
-									hint = { enable = true },
-									telemetry = { enable = false },
-								},
-							},
-						},
-					}),
-					lspconfig("jsonls", {
-						settings = {
-							json = {
-								schema = require('schemastore').json.schemas(),
-								validate = { enable = true },
-							}
-						}
-					}),
+			})
 
-					lspconfig("ts_ls", {
-						on_attach = function(client, bufnr)
-							dedupe_ts(client, bufnr)
-						end,
-						single_file_support = true,
-						settings = {
-							workingDirectory = { mode = "auto" },
+			vim.lsp.config("lua_ls", {
+				settings = {
+					Lua = {
+						diagnostics = {
+							globals = { "vim", "custom_nvim" },
 						},
-						init_options = {
-							preferences = {
-								importModuleSpecifierPreference = "non-relative",
-								includeCompletionsForModuleExports = true,
-								includeCompletionsWithInsertText = true,
-							},
+						-- library paths come from lazydev.nvim, only for the modules a file requires
+						workspace = {
+							checkThirdParty = false,
+							hint = { enable = true },
+							telemetry = { enable = false },
 						},
-						filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
-						cmd = {
-							node_path,
-							vim.fn.stdpath("data") ..
-							"/mason/packages/typescript-language-server/node_modules/typescript-language-server/lib/cli.mjs",
-							"--stdio"
-						}
-					}),
-
-					lspconfig("eslint", {
-						cmd = {
-							node_path,
-							vim.fn.stdpath("data") ..
-							"/mason/packages/eslint-lsp/node_modules/vscode-langservers-extracted/bin/vscode-eslint-language-server",
-							"--stdio"
-						},
-						settings = {
-							workingDirectory = { mode = "auto" },
-							format = { enable = true },
-							lint = { enable = true },
-							codeActionOnSave = {
-								enable = false,
-								mode = 'all',
-							},
-						},
-						on_attach = function(client, bufnr)
-							client.server_capabilities.definitionProvider = false
-							vim.api.nvim_buf_create_user_command(bufnr, "EslintFixAll", function()
-								vim.lsp.buf.code_action({
-									context = { only = { "source.fixAll.eslint" } },
-									apply = true,
-								})
-							end, { desc = "Fix all eslint errors" })
-						end,
-					}),
-
-					lspconfig("rust_analyzer", {
-						settings = {
-							["rust-analyzer"] = {
-								lens = { enable = true },
-								cargo = {
-									allFeatures = true,
-									loadOutDirsFromCheck = true,
-									runBuildScripts = true,
-								},
-								check = {
-									enable = true,
-									allFeatures = true,
-									command = "clippy",
-									extraArgs = { "--no-deps" },
-								},
-								procMacro = {
-									enable = true,
-									ignored = {
-										["async-trait"] = { "async_trait" },
-										["napi-derive"] = { "napi" },
-										["async-recursion"] = { "async_recursion" },
-									},
-								},
-							},
-						},
-					}),
+					},
 				},
 			})
 
-			lsp_zero.set_preferences({
-				suggest_lsp_servers = true,
+			vim.lsp.config("jsonls", {
+				settings = {
+					json = {
+						schema = require('schemastore').json.schemas(),
+						validate = { enable = true },
+					}
+				}
+			})
+
+			vim.lsp.config("ts_ls", {
+				on_attach = function(client, bufnr)
+					dedupe_ts(client, bufnr)
+				end,
+				settings = {
+					workingDirectory = { mode = "auto" },
+				},
+				init_options = {
+					preferences = {
+						importModuleSpecifierPreference = "non-relative",
+						includeCompletionsForModuleExports = true,
+						includeCompletionsWithInsertText = true,
+					},
+				},
+				filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
+				cmd = {
+					node_path,
+					vim.fn.stdpath("data") ..
+					"/mason/packages/typescript-language-server/node_modules/typescript-language-server/lib/cli.mjs",
+					"--stdio"
+				}
+			})
+
+			vim.lsp.config("eslint", {
+				cmd = {
+					node_path,
+					vim.fn.stdpath("data") ..
+					"/mason/packages/eslint-lsp/node_modules/vscode-langservers-extracted/bin/vscode-eslint-language-server",
+					"--stdio"
+				},
+				settings = {
+					workingDirectory = { mode = "auto" },
+					format = { enable = true },
+					lint = { enable = true },
+					codeActionOnSave = {
+						enable = false,
+						mode = 'all',
+					},
+				},
+				on_attach = function(client, bufnr)
+					client.server_capabilities.definitionProvider = false
+					vim.api.nvim_buf_create_user_command(bufnr, "EslintFixAll", function()
+						vim.lsp.buf.code_action({
+							context = { only = { "source.fixAll.eslint" } },
+							apply = true,
+						})
+					end, { desc = "Fix all eslint errors" })
+				end,
+			})
+
+			vim.lsp.config("rust_analyzer", {
+				settings = {
+					["rust-analyzer"] = {
+						lens = { enable = true },
+						cargo = {
+							allFeatures = true,
+							loadOutDirsFromCheck = true,
+							runBuildScripts = true,
+						},
+						check = {
+							enable = true,
+							allFeatures = true,
+							command = "clippy",
+							extraArgs = { "--no-deps" },
+						},
+						procMacro = {
+							enable = true,
+							ignored = {
+								["async-trait"] = { "async_trait" },
+								["napi-derive"] = { "napi" },
+								["async-recursion"] = { "async_recursion" },
+							},
+						},
+					},
+				},
 			})
 
 			local icons = require('utils.icons')
@@ -212,7 +209,7 @@ return {
 						[vim.diagnostic.severity.WARN] = 'WarningMsg',
 					},
 				},
-				update_in_insert = true,
+				update_in_insert = false,
 				severity_sort    = true,
 				float            = {
 					source = true,

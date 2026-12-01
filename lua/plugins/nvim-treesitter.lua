@@ -37,7 +37,8 @@ return {
 			end
 
 			-- `incremental_selection` was dropped in the nvim-treesitter rewrite.
-			-- Minimal replacement: <leader>vv starts, + grows, _ shrinks.
+			-- Minimal replacement: gnn starts, + grows, _ shrinks.
+			-- (gnn, not <leader>vv -- that would shadow <leader>v go-to-definition.)
 			local sel_stack = {}
 			local function sel_set(node)
 				local sr, sc, er, ec = node:range()
@@ -46,7 +47,7 @@ return {
 				vim.cmd("normal! gv")
 			end
 
-			vim.keymap.set("n", "<leader>vv", function()
+			vim.keymap.set("n", "gnn", function()
 				local node = vim.treesitter.get_node()
 				if not node then
 					return
@@ -85,6 +86,11 @@ return {
 			vim.api.nvim_create_autocmd("FileType", {
 				group = vim.api.nvim_create_augroup("ts_start", { clear = true }),
 				callback = function(args)
+					-- bigfile.nvim only knows the pre-rewrite `nvim-treesitter.configs` API, so
+					-- it can't stop this autocmd; honour its BufReadPre flag here instead.
+					if vim.b[args.buf].bigfile_detected == 1 then
+						return
+					end
 					local ft = vim.bo[args.buf].filetype
 					local lang = vim.treesitter.language.get_lang(ft)
 					if not lang or not vim.tbl_contains(ts.get_installed("parsers"), lang) then
@@ -132,8 +138,9 @@ return {
 				["ii"] = { "@conditional.inner", "inner part of an if statement" },
 				["al"] = { "@loop.outer", "around a loop" },
 				["il"] = { "@loop.inner", "inner part of a loop" },
-				["ap"] = { "@parameter.outer", "around parameter" },
-				["ip"] = { "@parameter.inner", "inside a parameter" },
+				-- aa/ia, not ap/ip: those are the built-in paragraph text objects.
+				["aa"] = { "@parameter.outer", "around parameter" },
+				["ia"] = { "@parameter.inner", "inside a parameter" },
 			}
 			for lhs, spec in pairs(textobjects) do
 				vim.keymap.set({ "x", "o" }, lhs, function()
@@ -143,10 +150,11 @@ return {
 
 			local moves = {
 				["]f"] = { "@function.outer", "goto_next_start", "Next function" },
-				["]c"] = { "@class.outer", "goto_next_start", "Next class" },
+				-- ]C/[C, not ]c/[c: gitsigns maps those buffer-locally to hunk jumps.
+				["]C"] = { "@class.outer", "goto_next_start", "Next class" },
 				["]p"] = { "@parameter.inner", "goto_next_start", "Next parameter" },
 				["[f"] = { "@function.outer", "goto_previous_start", "Previous function" },
-				["[c"] = { "@class.outer", "goto_previous_start", "Previous class" },
+				["[C"] = { "@class.outer", "goto_previous_start", "Previous class" },
 				["[p"] = { "@parameter.inner", "goto_previous_start", "Previous parameter" },
 			}
 			for lhs, spec in pairs(moves) do

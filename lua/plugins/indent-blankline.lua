@@ -1,9 +1,7 @@
 return {
   'lukas-reineke/indent-blankline.nvim',
-  tag = 'v3.8.2',
   enabled = true,
-  main = 'ibl',
-  opts = {},
+  event = { 'BufReadPost', 'BufNewFile' },
   -- dependencies = {
   --   { 'HiPhish/rainbow-delimiters.nvim', lazy = true },
   -- },
@@ -29,6 +27,11 @@ return {
       vim.api.nvim_set_hl(0, 'RainbowGreen', { fg = '#98C379' })
       vim.api.nvim_set_hl(0, 'RainbowViolet', { fg = '#C678DD' })
       vim.api.nvim_set_hl(0, 'RainbowCyan', { fg = '#56B6C2' })
+    end)
+
+    -- bigfile.nvim's indent_blankline feature targets the v2 API; skip big files here instead.
+    hooks.register(hooks.type.ACTIVE, function(bufnr)
+      return vim.b[bufnr].bigfile_detected ~= 1
     end)
 
     -- vim.g.rainbow_delimiters = { highlight = highlight }

@@ -6,7 +6,10 @@ local colors = {
 }
 
 -- don't auto comment new line
-api.nvim_create_autocmd("BufEnter", { command = [[set formatoptions-=cro]] })
+api.nvim_create_autocmd("BufEnter", {
+  group = api.nvim_create_augroup("NoAutoComment", { clear = true }),
+  command = [[setlocal formatoptions-=cro]],
+})
 
 --- Remove all trailing whitespace on save
 -- local TrimWhiteSpaceGrp = api.nvim_create_augroup("TrimWhiteSpaceGrp", { clear = true })
@@ -19,19 +22,18 @@ api.nvim_create_autocmd("BufEnter", { command = [[set formatoptions-=cro]] })
 api.nvim_create_autocmd("Filetype", {
   pattern = "mail",
   callback = function()
-    vim.opt.textwidth = 0
-    vim.opt.wrapmargin = 0
-    vim.opt.wrap = true
-    vim.opt.linebreak = true
-    vim.opt.columns = 80
-    vim.opt.colorcolumn = "80"
+    vim.opt_local.textwidth = 0
+    vim.opt_local.wrapmargin = 0
+    vim.opt_local.wrap = true
+    vim.opt_local.linebreak = true
+    vim.opt_local.colorcolumn = "80"
   end,
 })
 
 -- Highlight on yank
 api.nvim_create_autocmd("TextYankPost", {
   callback = function()
-    vim.highlight.on_yank()
+    vim.hl.on_yank()
   end,
 })
 
@@ -61,23 +63,10 @@ api.nvim_create_autocmd(
   { pattern = "*", command = "set nocursorline", group = cursorGrp }
 )
 
--- Enable spell checking for certain file types
-api.nvim_create_autocmd(
-  { "BufRead", "BufNewFile" },
-  -- { pattern = { "*.txt", "*.md", "*.tex" }, command = [[setlocal spell<cr> setlocal spelllang=en,de<cr>]] }
-  {
-    pattern = { "*.txt", "*.md", "*.tex" },
-    callback = function()
-      vim.opt.spell = false
-      vim.opt.spelllang = "en,de"
-    end,
-  }
-)
-
 -- Use LspAttach autocommand to only map the following keys
 -- after the language server attaches to the current buffer
 api.nvim_create_autocmd('LspAttach', {
-  callback = function(ev, _, result)
+  callback = function(ev)
     local client = vim.lsp.get_client_by_id(ev.data.client_id);
     if client == nil then return; end
     if client:supports_method("textDocument/completion") then
