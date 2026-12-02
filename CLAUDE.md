@@ -17,13 +17,18 @@ Check all Lua files:
 stylua --check lua/
 ```
 
+The pre-commit hook in `.githooks/pre-commit` runs `stylua --check` on staged Lua files. Enable it once per clone:
+```sh
+git config core.hooksPath .githooks
+```
+
 ## Architecture
 
 **Entry point:** `init.lua` loads four modules in order: `config.options` → `config.lazy` → `config.autocmd` → `config.keymaps`.
 
 **Plugin loading:** `config/lazy.lua` bootstraps lazy.nvim and calls `require("lazy").setup("plugins", ...)`. lazy.nvim auto-discovers every file under `lua/plugins/` — one plugin spec (or table of specs) per file.
 
-**Plugin spec pattern:** Each `lua/plugins/*.lua` returns a table accepted by lazy.nvim. Multi-plugin files (e.g. `lsp-zero.lua`) return a list of tables.
+**Plugin spec pattern:** Each `lua/plugins/*.lua` returns a table accepted by lazy.nvim. Multi-plugin files (e.g. `lsp.lua`) return a list of tables.
 
 **Shared utilities** live in `lua/utils/`:
 - `icons.lua` — single source of truth for all Nerd Font / emoji icons used across plugins (diagnostics, git, LSP kinds, DAP).
@@ -36,9 +41,10 @@ stylua --check lua/
 3. `lua/config/which-key/non_leader.lua` — non-leader which-key bindings.
 4. Per-plugin keymaps inside each plugin's `config` / `on_attach`.
 
-**LSP setup** (`lua/plugins/lsp-zero.lua`):
-- Uses `lsp-zero` v3 as glue between `mason`, `mason-lspconfig`, and `nvim-lspconfig`.
-- TS/JS server is picked by `local ts_server` at the top of `lsp-zero.lua`: `'ts_ls'` (default) or `'tsc'` (TypeScript 7 native `tsc --lsp`, no node; lighter on small repos but ~2x heavier on the server-stack monorepo). The other one is excluded from `automatic_enable`; both stay in `ensure_installed`.
+**LSP setup** (`lua/plugins/lsp.lua`):
+- No lsp-zero: `mason-lspconfig` v2 `automatic_enable` starts servers, per-server settings use Neovim's native `vim.lsp.config`, and LSP keymaps are set in an `LspAttach` autocmd.
+- Completion capabilities come from `blink.cmp` via `vim.lsp.config('*', ...)`.
+- TS/JS server is picked by `local ts_server` at the top of `lsp.lua`: `'ts_ls'` (default) or `'tsc'` (TypeScript 7 native `tsc --lsp`, no node; lighter on small repos but ~2x heavier on the server-stack monorepo). The other one is excluded from `automatic_enable`; both stay in `ensure_installed`.
 - `ts_ls` requires Node **v24.2.0** at `~/.nvm/versions/node/v24.2.0/bin/node` — hardcoded path.
 - No `eslint` LSP (excluded from `automatic_enable`): ESLint runs via the `eslint_d` daemon — `lua/plugins/nvim-lint.lua` for diagnostics, `conform.lua` for `--fix` / `:EslintFixAll`. Both spawn it with the fixed env from `lua/utils/eslint.lua`; eslint_d restarts its daemon whenever the env hash changes, so don't spawn it with nvim's raw env.
 - Idle LSP shutdown (FocusLost 10 min → stop, FocusGained → `doautoall nvim.lsp.enable FileType`) lives in `config/autocmd.lua`.

@@ -17,16 +17,6 @@ end
 
 return {
 	{
-		'VonHeikemen/lsp-zero.nvim',
-		branch = 'v3.x',
-		config = false,
-		init = function()
-			-- Disable automatic setup, we are doing it manually
-			vim.g.lsp_zero_extend_cmp = 0
-			vim.g.lsp_zero_extend_lspconfig = 0
-		end,
-	},
-	{
 		'mason-org/mason.nvim',
 		cmd = 'Mason',
 		config = true,
@@ -40,7 +30,6 @@ return {
 		dependencies = {
 			-- mason is lazy; load it first so its bin dir is on PATH before servers start
 			{ 'mason-org/mason.nvim' },
-			{ 'hrsh7th/cmp-nvim-lsp' },
 			{ 'mason-org/mason-lspconfig.nvim' },
 			{ 'b0o/schemastore.nvim' },
 			{ 'WhoIsSethDaniel/mason-tool-installer.nvim' }
@@ -59,10 +48,13 @@ return {
 
 			local node_version_ok, node_path = check_node_version()
 
-			local lsp_zero = require('lsp-zero')
-			lsp_zero.extend_lspconfig()
-			lsp_zero.on_attach(function(client, bufnr)
-				lsp_zero.default_keymaps({ buffer = bufnr })
+			-- completion capabilities (snippets, resolve, etc.) for every server
+			vim.lsp.config('*', { capabilities = require('blink.cmp').get_lsp_capabilities() })
+
+			vim.api.nvim_create_autocmd('LspAttach', {
+				group = vim.api.nvim_create_augroup('LspKeymaps', { clear = true }),
+				callback = function(args)
+				local bufnr = args.buf
 				local opts = { buffer = bufnr, silent = true }
 				vim.keymap.set('n', 'K', '<cmd>lua vim.lsp.buf.hover()<cr>', opts)
 				vim.keymap.set('n', 'gd', '<cmd>lua vim.lsp.buf.definition()<cr>', opts)
@@ -77,7 +69,8 @@ return {
 				vim.keymap.set('n', 'gl', '<cmd>lua vim.diagnostic.open_float()<cr>', opts)
 				vim.keymap.set('n', '[d', function() vim.diagnostic.jump({ count = -1, float = true }) end, opts)
 				vim.keymap.set('n', ']d', function() vim.diagnostic.jump({ count = 1, float = true }) end, opts)
-			end)
+				end,
+			})
 
 			require('mason-tool-installer').setup({
 				ensure_installed = {

@@ -18,8 +18,8 @@ Personal Neovim configuration built on [kickstart.nvim](https://github.com/nvim-
 │   │       ├── defaults.lua          # Leader key groups
 │   │       └── non_leader.lua        # Non-leader key groups
 │   ├── plugins/                      # One file per plugin
-│   │   ├── lsp-zero.lua              # LSP (mason + lspconfig + lsp-zero)
-│   │   ├── nvim-cmp.lua              # Completion (+ LuaSnip, autopairs)
+│   │   ├── lsp.lua                   # LSP (mason + mason-lspconfig + vim.lsp.config)
+│   │   ├── blink-cmp.lua             # Completion (blink.cmp + autopairs)
 │   │   ├── nvim-treesitter.lua       # Syntax / highlighting
 │   │   ├── telescope.lua             # Fuzzy finder
 │   │   ├── neo-tree.lua              # File explorer
@@ -47,9 +47,9 @@ Personal Neovim configuration built on [kickstart.nvim](https://github.com/nvim-
 │   │   ├── comments.lua              # Comment toggling
 │   │   ├── which-key.lua             # Keymap hints
 │   │   ├── nvim-alpha.lua            # Dashboard / start screen
-│   │   ├── persistance.lua           # Session persistence
+│   │   ├── persistence.lua           # Session persistence
 │   │   ├── undotree.lua              # Undo history tree
-│   │   ├── snippers.lua              # Snippets
+│   │   ├── luasnip.lua               # Snippets (LuaSnip)
 │   │   ├── nvim-tmux-navigation.lua  # Tmux pane navigation
 │   │   ├── render-markdown.lua       # Markdown rendering
 │   │   ├── codesnap.lua              # Code screenshot
@@ -72,11 +72,11 @@ Personal Neovim configuration built on [kickstart.nvim](https://github.com/nvim-
 
 ## LSP
 
-Managed via `lsp-zero` v3 + `mason` + `mason-lspconfig`.
+Managed via `mason` + `mason-lspconfig` (`automatic_enable`) and Neovim's native `vim.lsp.config`.
 
 | Language | Server |
 | :-- | :-- |
-| TypeScript / JavaScript | `ts_ls`; TypeScript 7 native `tsc` selectable via `ts_server` in `lsp-zero.lua` |
+| TypeScript / JavaScript | `ts_ls`; TypeScript 7 native `tsc` selectable via `ts_server` in `lsp.lua` |
 | Lua | `lua_ls` |
 | Rust | `rust_analyzer` (clippy checks) |
 | CSS | `cssls` |
@@ -147,6 +147,7 @@ restarted on focus (`lua/config/autocmd.lua`). Inside tmux this needs `set -g fo
 - `node` v24.2.0 via nvm — `ts_ls`, `eslint_d`
 - tmux `set -g focus-events on` — idle LSP shutdown
 - `git` — gitsigns, lazygit, diffview
+- `stylua` — Lua formatting, checked by the pre-commit hook (`git config core.hooksPath .githooks`)
 - A [Nerd Font](https://www.nerdfonts.com/) for icons
 
 ## Installation
