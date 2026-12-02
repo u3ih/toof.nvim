@@ -38,6 +38,7 @@ stylua --check lua/
 
 **LSP setup** (`lua/plugins/lsp-zero.lua`):
 - Uses `lsp-zero` v3 as glue between `mason`, `mason-lspconfig`, and `nvim-lspconfig`.
+- TS/JS server is picked by `local ts_server` at the top of `lsp-zero.lua`: `'tsc'` (default — TypeScript 7 native `tsc --lsp`, no node) or `'ts_ls'`. The other one is excluded from `automatic_enable`; both stay in `ensure_installed`.
 - `ts_ls` requires Node **v24.2.0** at `~/.nvm/versions/node/v24.2.0/bin/node` — hardcoded path.
 - No `eslint` LSP (excluded from `automatic_enable`): ESLint runs via the `eslint_d` daemon — `lua/plugins/nvim-lint.lua` for diagnostics, `conform.lua` for `--fix` / `:EslintFixAll`. Both spawn it with the fixed env from `lua/utils/eslint.lua`; eslint_d restarts its daemon whenever the env hash changes, so don't spawn it with nvim's raw env.
 - Idle LSP shutdown (FocusLost 10 min → stop, FocusGained → `doautoall nvim.lsp.enable FileType`) lives in `config/autocmd.lua`.

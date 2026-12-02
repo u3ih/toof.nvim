@@ -1,3 +1,10 @@
+-- TypeScript/JavaScript server. Only one of the two is enabled:
+--   'tsc'   -- TypeScript 7 native server (Go, `tsc --lsp`): no node process,
+--              far less memory, one instance per monorepo
+--   'ts_ls' -- typescript-language-server + tsserver on node v24.2.0
+-- Switch back to 'ts_ls' if tsc is missing something you rely on.
+local ts_server = 'tsc'
+
 local function dedupe_ts(client, bufnr)
 	for _, c in ipairs(vim.lsp.get_clients { bufnr = bufnr }) do
 		if c.name == client.name and c.id ~= client.id then
@@ -84,7 +91,8 @@ return {
 			-- enabled by `automatic_enable` (default true) once mason has installed them.
 			require('mason-lspconfig').setup({
 				ensure_installed = {
-					'ts_ls',
+					'tsc',
+					'ts_ls', -- kept installed so switching back works offline
 					-- "solidity_ls_nomicfoundation",
 					'lua_ls',
 					'jsonls',
@@ -96,7 +104,7 @@ return {
 				},
 				-- eslint-lsp costs ~300 MB per nvim; linting goes through eslint_d instead.
 				-- Excluded so an old mason install of eslint-lsp doesn't get auto-enabled.
-				automatic_enable = { exclude = { 'eslint' } },
+				automatic_enable = { exclude = { 'eslint', ts_server == 'tsc' and 'ts_ls' or 'tsc' } },
 			})
 
 			vim.lsp.config("lua_ls", {
@@ -122,6 +130,14 @@ return {
 						validate = { enable = true },
 					}
 				}
+			})
+
+			vim.lsp.config("tsc", {
+				settings = {
+					["js/ts"] = {
+						preferences = { importModuleSpecifier = "non-relative" },
+					},
+				},
 			})
 
 			vim.lsp.config("ts_ls", {
