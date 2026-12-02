@@ -1,9 +1,10 @@
 -- TypeScript/JavaScript server. Only one of the two is enabled:
---   'tsc'   -- TypeScript 7 native server (Go, `tsc --lsp`): no node process,
---              far less memory, one instance per monorepo
 --   'ts_ls' -- typescript-language-server + tsserver on node v24.2.0
--- Switch back to 'ts_ls' if tsc is missing something you rely on.
-local ts_server = 'tsc'
+--   'tsc'   -- TypeScript 7 native server (Go, `tsc --lsp`)
+-- tsc is lighter on small repos (CFJ/admin: ~310 MB vs ~620 MB) but loads the
+-- whole workspace in one process, so on the server-stack Nx monorepo it peaked
+-- at ~1.7 GB vs ~0.93 GB for tsserver (open + completion + references).
+local ts_server = 'ts_ls'
 
 local function dedupe_ts(client, bufnr)
 	for _, c in ipairs(vim.lsp.get_clients { bufnr = bufnr }) do
