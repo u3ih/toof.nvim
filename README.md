@@ -22,23 +22,18 @@ Personal Neovim configuration built on [kickstart.nvim](https://github.com/nvim-
 │   │   ├── blink-cmp.lua             # Completion (blink.cmp + autopairs)
 │   │   ├── nvim-treesitter.lua       # Syntax / highlighting
 │   │   ├── telescope.lua             # Fuzzy finder
-│   │   ├── neo-tree.lua              # File explorer
 │   │   ├── oil-nvim.lua              # File manager (buffer-style)
 │   │   ├── bufferline.lua            # Buffer tabs
 │   │   ├── lualine.lua               # Status line
 │   │   ├── noice.lua                 # UI overhaul (cmdline, messages)
-│   │   ├── dropbar.lua               # Breadcrumb bar
 │   │   ├── gitsigns.lua              # Git hunk signs
 │   │   ├── lazygit.lua               # LazyGit integration
 │   │   ├── git-diffview.lua          # Diff / merge tool
 │   │   ├── conform.lua               # Formatting (prettier, eslint_d --fix)
 │   │   ├── nvim-lint.lua             # ESLint diagnostics via eslint_d
-│   │   ├── nvim-dap.lua              # Debugger
 │   │   ├── trouble.lua               # Diagnostics list
 │   │   ├── telescope.lua             # Fuzzy finder
 │   │   ├── nvim-spectre.lua          # Project-wide search/replace
-│   │   ├── refactoring.lua           # Refactoring tools
-│   │   ├── react-extract.lua         # React component extraction
 │   │   ├── claude-code.lua           # Claude Code IDE integration (claudecode.nvim)
 │   │   ├── colorschemes.lua          # Theme plugins
 │   │   ├── transparent.lua           # Transparency support
@@ -48,17 +43,13 @@ Personal Neovim configuration built on [kickstart.nvim](https://github.com/nvim-
 │   │   ├── which-key.lua             # Keymap hints
 │   │   ├── nvim-alpha.lua            # Dashboard / start screen
 │   │   ├── persistence.lua           # Session persistence
-│   │   ├── undotree.lua              # Undo history tree
 │   │   ├── luasnip.lua               # Snippets (LuaSnip)
 │   │   ├── nvim-tmux-navigation.lua  # Tmux pane navigation
 │   │   ├── render-markdown.lua       # Markdown rendering
 │   │   ├── codesnap.lua              # Code screenshot
-│   │   ├── precognition.lua          # Motion hints
-│   │   ├── smear-cursor.lua          # Animated cursor trail
 │   │   ├── pets.lua                  # Desktop pets (u3ih/pets.nvim)
 │   │   ├── bigfile.lua               # Big-file performance guard
 │   │   ├── lazydev.lua               # Lua LSP types for Neovim config (replaces neodev)
-│   │   ├── nvim-leetcode.lua         # LeetCode in Neovim
 │   │   ├── exercism.lua              # Exercism integration
 │   │   └── ...
 │   └── utils/
@@ -121,7 +112,7 @@ restarted on focus (`lua/config/autocmd.lua`). Inside tmux this needs `set -g fo
 | `<C-,>` | Toggle Claude Code terminal |
 | `<leader>cC` / `<leader>cV` / `<leader>cr` | Claude Code: continue / verbose / resume |
 | `<leader>cb` | Claude: add current buffer to context |
-| `<leader>cc` | Claude: send selection (visual) / add file (neo-tree, oil) |
+| `<leader>cc` | Claude: send selection (visual) / add file (oil) |
 | `<leader>cy` / `<leader>cn` | Claude: accept / deny proposed diff |
 | `<leader>gD` | Diffview: working tree vs HEAD |
 | `<leader>P` | Pets: `n` new, `c` pick, `l` list, `k` release, `K` release all, `p` pause, `h` hide, `s` sleep |

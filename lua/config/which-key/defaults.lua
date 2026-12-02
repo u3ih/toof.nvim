@@ -33,7 +33,6 @@ return {
   { '<leader>P', group = 'Pets' },
 
   { '<leader>u', group = 'UI' },
-  { '<leader>U', ':UndotreeToggle<CR>', desc = 'Toggle UndoTree' },
   { '<leader>ub', "<cmd>lua require('utils.lsp-utils').change_background()<CR>", desc = 'Toggle Background' },
   { '<leader>uc', "<cmd>lua require('utils.lsp-utils').toggle_set_color_column()<CR>", desc = 'Toggle Color Line' },
   { '<leader>v', desc = 'Go to definition in a split' },
@@ -49,18 +48,6 @@ return {
   { '<leader>bo', '<Cmd>BufferLineCloseOthers<CR>', desc = 'Delete other buffers' },
   { '<leader>bp', '<cmd>BufferLineTogglePin<CR>', desc = 'Toggle pin' },
   { '<leader>br', '<cmd>BufferLineCloseRight<cr>', desc = 'Close all to the right' },
-  { '<leader>d', group = 'Debug' },
-
-  { '<leader>dO', "<cmd>lua require'dap'.step_out()<cr>", desc = 'Out' },
-  { '<leader>db', "<cmd>lua require'dap'.toggle_breakpoint()<cr>", desc = 'Breakpoint' },
-  { '<leader>dc', "<cmd>lua require'dap'.continue()<cr>", desc = 'Continue' },
-  { '<leader>dd', "<cmd>lua require'dap'.disconnect()<cr>", desc = 'Detach' },
-  { '<leader>di', "<cmd>lua require'dap'.step_into()<cr>", desc = 'Into' },
-  { '<leader>dl', "<cmd>lua require'dap'.run_last()<cr>", desc = 'Last' },
-  { '<leader>do', "<cmd>lua require'dap'.step_over()<cr>", desc = 'Over' },
-  { '<leader>dr', "<cmd>lua require'dap'.repl.toggle()<cr>", desc = 'Repl' },
-  { '<leader>du', "<cmd>lua require'dapui'.toggle()<cr>", desc = 'UI' },
-  { '<leader>dx', "<cmd>lua require'dap'.terminate()<cr>", desc = 'Exit' },
 
   { '<leader>f', group = 'Format' },
   { '<leader>fe', '<cmd>EslintFixAll<cr>', desc = 'Fix Eslint' },
@@ -93,7 +80,6 @@ return {
   { '<leader>ll', '<cmd>Trouble diagnostics toggle filter.buf=0<cr>', desc = 'Document Diagnostics (Trouble)' },
   { '<leader>ln', '<cmd>lua vim.diagnostic.jump({ count = 1, float = true })<cr>', desc = 'next diagnostic' },
   { '<leader>lp', '<cmd>lua vim.diagnostic.jump({ count = -1, float = true })<cr>', desc = 'previous diagnostic' },
-  { '<leader>lr', " <Esc><Cmd>lua require('telescope').extensions.refactoring.refactors()<CR>", desc = 'Refactor' },
   { '<leader>lw', '<cmd>Telescope diagnostics<cr>', desc = 'Diagnostics' },
   { '<leader>lk', '<cmd>lua vim.diagnostic.open_float()<cr>', desc = 'Show full diagnostics' },
 
@@ -122,12 +108,6 @@ return {
   { '<leader>sb', '<cmd>Telescope buffers<cr>', desc = 'Buffers' },
   { '<leader>sc', '<cmd>Telescope git_commits<cr>', desc = 'Git commits' },
 
-  { '<leader>sd', group = 'DAP' },
-  { '<leader>sdb', '<cmd>Telescope dap list_breakpoints<cr>', desc = 'Dap Breakpoints' },
-  { '<leader>sdc', '<cmd>Telescope dap commands<cr>', desc = 'Dap Commands' },
-  { '<leader>sdf', '<cmd>Telescope dap frames<cr>', desc = 'Dap Frames' },
-  { '<leader>sdg', '<cmd>Telescope dap configurations<cr>', desc = 'Dap Configurations' },
-  { '<leader>sdv', '<cmd>Telescope dap variables<cr>', desc = 'Dap Variables' },
   { '<leader>se', '<cmd>Telescope frecency<cr>', desc = 'Frecency' },
   { '<leader>sf', '<cmd>Telescope find_files hidden=true<cr>', desc = 'Find File (CWD)' },
   { '<leader>sg', '<cmd>lua searchWithCurrentSelectedText()<cr>', desc = 'Live grep fixed string' },

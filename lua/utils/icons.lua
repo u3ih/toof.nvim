@@ -156,13 +156,6 @@ local M = {
     Package = '',
     CircuitBoard = '',
   },
-  dap = {
-    Stopped = { '󰁕 ', 'DiagnosticSignWarn', 'DapStoppedLine' },
-    Breakpoint = { ' ', 'DiagnosticSignInfo' },
-    BreakpointCondition = { ' ', 'DiagnosticSignHint' },
-    BreakpointRejected = { ' ', 'DiagnosticSignError' },
-    LogPoint = '.>',
-  },
 }
 
 return M

@@ -31,7 +31,7 @@ git config core.hooksPath .githooks
 **Plugin spec pattern:** Each `lua/plugins/*.lua` returns a table accepted by lazy.nvim. Multi-plugin files (e.g. `lsp.lua`) return a list of tables.
 
 **Shared utilities** live in `lua/utils/`:
-- `icons.lua` — single source of truth for all Nerd Font / emoji icons used across plugins (diagnostics, git, LSP kinds, DAP).
+- `icons.lua` — single source of truth for all Nerd Font / emoji icons used across plugins (diagnostics, git, LSP kinds).
 - `lsp-utils.lua` — helper functions called from keymaps and which-key: `toggle_go_test`, `toggle_inlay_hints`, `toggle_set_color_column`, `telescope_git_or_file`, `jumpable`.
 - `snippets.lua` — LuaSnip snippet definitions.
 

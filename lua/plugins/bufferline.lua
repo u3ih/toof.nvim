@@ -15,14 +15,6 @@ return {
       show_buffer_close_icons = false,
       -- tab_size = 0,
       max_name_length = 30,
-      offsets = {
-        {
-          filetype = 'neo-tree',
-          text = '  Project',
-          highlight = 'Directory',
-          text_align = 'left',
-        },
-      },
       modified_icon = '',
     },
 
