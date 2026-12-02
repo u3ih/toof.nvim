@@ -2,10 +2,9 @@ local M = {}
 
 -- good for material-gruvbox
 local colors = {
-  fg = "#76787d",
-  bg = "#252829",
+  fg = '#76787d',
+  bg = '#252829',
 }
-
 
 -- local colors = {
 --   fg = "#958272",
@@ -34,7 +33,6 @@ local colors = {
 --   fg = "#24292e",
 --   bg = "#f1f1f1",
 -- }
-
 
 M.colors = colors
 

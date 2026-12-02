@@ -37,7 +37,7 @@ return {
     { '<leader>cr', '<cmd>ClaudeCode --resume<cr>', desc = 'Claude Code (resume)' },
     { '<leader>cb', '<cmd>ClaudeCodeAdd %<cr>', desc = 'Claude: add buffer' },
     { '<leader>cc', '<cmd>ClaudeCodeSend<cr>', mode = 'x', desc = 'Claude: send selection' },
-    { '<leader>cc', '<cmd>ClaudeCodeTreeAdd<cr>', ft = { 'neo-tree', 'oil' }, desc = 'Claude: add file' },
+    { '<leader>cc', '<cmd>ClaudeCodeTreeAdd<cr>', ft = 'oil', desc = 'Claude: add file' },
     { '<leader>cy', '<cmd>ClaudeCodeDiffAccept<cr>', desc = 'Claude: accept diff' },
     { '<leader>cn', '<cmd>ClaudeCodeDiffDeny<cr>', desc = 'Claude: deny diff' },
   },

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Reject commits whose staged Lua files aren't stylua-formatted.
+# Enable with: git config core.hooksPath .githooks
+files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.lua')
+[ -z "$files" ] && exit 0
+
+if ! command -v stylua >/dev/null 2>&1; then
+  echo "pre-commit: stylua not found (brew install stylua)" >&2
+  exit 1
+fi
+
+# check the staged content, not the working tree
+status=0
+for f in $files; do
+  git show ":$f" | stylua --check --stdin-filepath "$f" - >/dev/null 2>&1 || {
+    echo "pre-commit: $f is not formatted, run: stylua $f" >&2
+    status=1
+  }
+done
+exit $status
