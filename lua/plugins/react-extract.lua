@@ -1,7 +1,7 @@
 return {
-	"napmn/react-extract.nvim",
-	enabled = false,
-	-- keymaps = {
-	--
-	-- }
+  'napmn/react-extract.nvim',
+  enabled = false,
+  -- keymaps = {
+  --
+  -- }
 }

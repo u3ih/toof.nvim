@@ -1,5 +1,5 @@
 return {
-	"tris203/precognition.nvim",
-	opts = {},
-	enabled = false
+  'tris203/precognition.nvim',
+  opts = {},
+  enabled = false,
 }

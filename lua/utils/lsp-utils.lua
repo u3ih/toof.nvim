@@ -1,17 +1,17 @@
 local M = {}
 
 M.telescope_git_or_file = function()
-  local path = vim.fn.expand("%:p:h")
-  local git_dir = vim.fn.finddir(".git", path .. ";")
+  local path = vim.fn.expand '%:p:h'
+  local git_dir = vim.fn.finddir('.git', path .. ';')
   if #git_dir > 0 then
-    require("telescope.builtin").git_files()
+    require('telescope.builtin').git_files()
   else
-    require("telescope.builtin").find_files()
+    require('telescope.builtin').find_files()
   end
 end
 
 M.jumpable = function(dir)
-  local luasnip_ok, luasnip = pcall(require, "luasnip")
+  local luasnip_ok, luasnip = pcall(require, 'luasnip')
   if not luasnip_ok then
     return false
   end
@@ -54,8 +54,7 @@ M.jumpable = function(dir)
     while node ~= nil and node.next ~= nil and node ~= snippet do
       local n_next = node.next
       local next_pos = n_next and n_next.mark:pos_begin()
-      local candidate = n_next ~= snippet and next_pos and (pos[1] < next_pos[1])
-          or (pos[1] == next_pos[1] and pos[2] < next_pos[2])
+      local candidate = n_next ~= snippet and next_pos and (pos[1] < next_pos[1]) or (pos[1] == next_pos[1] and pos[2] < next_pos[2])
 
       -- Past unmarked exit node, exit early
       if n_next == nil or n_next == snippet.next then
@@ -102,14 +101,14 @@ end
 
 M.has_words_before = function()
   local line, col = unpack(vim.api.nvim_win_get_cursor(0))
-  return col ~= 0 and vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1]:sub(col, col):match "%s" == nil
+  return col ~= 0 and vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1]:sub(col, col):match '%s' == nil
 end
 
 M.toggle_inlay_hints = function()
   -- h = { "<cmd>lua vim.lsp.inlay_hint(0, true)<cr>", "Enable Inlay Hints" },
   -- H = { "<cmd>lua vim.lsp.inlay_hint(0, false)<cr>", "Disable Inlay Hints" },
 
-  vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({}))
+  vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled {})
   -- if vim.b.inlay_hints then
   --   vim.lsp.inlay_hint(0, false)
   --   vim.b.inlay_hints = false
@@ -120,10 +119,10 @@ M.toggle_inlay_hints = function()
 end
 
 M.toggle_set_color_column = function()
-  if vim.wo.colorcolumn == "" then
-    vim.wo.colorcolumn = "80"
+  if vim.wo.colorcolumn == '' then
+    vim.wo.colorcolumn = '80'
   else
-    vim.wo.colorcolumn = ""
+    vim.wo.colorcolumn = ''
   end
 end
 
@@ -136,17 +135,16 @@ M.toggle_cursor_line = function()
 end
 
 M.change_background = function()
-  if vim.o.background == "dark" then
-    vim.o.background = "light"
+  if vim.o.background == 'dark' then
+    vim.o.background = 'light'
   else
-    vim.o.background = "dark"
+    vim.o.background = 'dark'
   end
 end
 
-
 M.toggle_go_test = function()
   -- Get the current buffer's file name
-  local current_file = vim.fn.expand('%:p')
+  local current_file = vim.fn.expand '%:p'
   if string.match(current_file, '_test.go$') then
     -- If the current file ends with '_test.go', try to find the corresponding non-test file
     local non_test_file = string.gsub(current_file, '_test.go$', '.go')
@@ -154,7 +152,7 @@ M.toggle_go_test = function()
       -- Open the corresponding non-test file if it exists
       vim.cmd.edit(non_test_file)
     else
-      print('No corresponding non-test file found')
+      print 'No corresponding non-test file found'
     end
   else
     -- If the current file is a non-test file, try to find the corresponding test file
@@ -163,7 +161,7 @@ M.toggle_go_test = function()
       -- Open the corresponding test file if it exists
       vim.cmd.edit(test_file)
     else
-      print('No corresponding test file found')
+      print 'No corresponding test file found'
     end
   end
 end

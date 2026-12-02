@@ -35,7 +35,9 @@ return {
             -- drop plain-text words from servers; the buffer source covers those
             transform_items = function(_, items)
               local text = require('blink.cmp.types').CompletionItemKind.Text
-              return vim.tbl_filter(function(item) return item.kind ~= text end, items)
+              return vim.tbl_filter(function(item)
+                return item.kind ~= text
+              end, items)
             end,
           },
         },

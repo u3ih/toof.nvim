@@ -1,6 +1,6 @@
-local desc = require('utils').plugin_keymap_desc('luasnip')
+local desc = require('utils').plugin_keymap_desc 'luasnip'
 
-local ls = require('luasnip')
+local ls = require 'luasnip'
 local fmt = require('luasnip.extras.fmt').fmt
 local rep = require('luasnip.extras').rep
 
@@ -14,13 +14,13 @@ local snippet_from_nodes = ls.sn
 
 -- Keymaps
 vim.keymap.set('n', '<leader><leader>s', '<cmd>source ~/.config/nvim/after/plugin/snippets.lua<CR>', {
-  desc = desc('Source snippets')
+  desc = desc 'Source snippets',
 })
 vim.keymap.set({ 'i', 's' }, '<C-l>', function()
   if ls.choice_active() then
     ls.change_choice(1)
   end
-end, { desc = desc('Next choice') })
+end, { desc = desc 'Next choice' })
 
 -- Snippets
 ls.add_snippets('all', {
@@ -31,62 +31,84 @@ ls.add_snippets('all', {
   }),
   snippet('todo', {
     c(1, {
-      t('TODO: (gonza) - '),
-      t('NOTE: (gonza) - '),
-      t('FIX: (gonza) - '),
-      t('WARNING: (gonza) - '),
-      t('HACK: (gonza) - '),
-      t('PERF: (gonza) - '),
-    })
-  })
+      t 'TODO: (gonza) - ',
+      t 'NOTE: (gonza) - ',
+      t 'FIX: (gonza) - ',
+      t 'WARNING: (gonza) - ',
+      t 'HACK: (gonza) - ',
+      t 'PERF: (gonza) - ',
+    }),
+  }),
 })
 
 ls.add_snippets('lua', {
-  snippet('req', fmt("local {} = require('{}')", {
-    f(function(import_name)
-      local parts = vim.split(import_name[1][1], '.', { plain = true })
-      return parts[#parts] or ''
-    end, { 1 }),
-    i(1, 'module')
-  }))
+  snippet(
+    'req',
+    fmt("local {} = require('{}')", {
+      f(function(import_name)
+        local parts = vim.split(import_name[1][1], '.', { plain = true })
+        return parts[#parts] or ''
+      end, { 1 }),
+      i(1, 'module'),
+    })
+  ),
 })
 
 local typescript_snippets = {
-  snippet('iar', t("import * as React from 'react'")),
+  snippet('iar', t "import * as React from 'react'"),
   snippet('log', fmt('console.log({})', { i(1) })),
-  snippet('logging', fmt("console.log('logging {}: ', {})", {
-    f(function(import_name)
-      local parts = vim.split(import_name[1][1], '.', { plain = true })
-      return parts[#parts] or ''
-    end, { 1 }),
-    i(1)
-  })),
-  snippet('rsc', { c(1, { t("'use server'"), t("'use client'") }) }),
+  snippet(
+    'logging',
+    fmt("console.log('logging {}: ', {})", {
+      f(function(import_name)
+        local parts = vim.split(import_name[1][1], '.', { plain = true })
+        return parts[#parts] or ''
+      end, { 1 }),
+      i(1),
+    })
+  ),
+  snippet('rsc', { c(1, { t "'use server'", t "'use client'" }) }),
   snippet('func', {
     c(1, {
-      fmt([[function {}({}) {{
+      fmt(
+        [[function {}({}) {{
   {}
-}}]], { i(1), i(2), i(3) }),
-      fmt([[async function {}({}) {{
+}}]],
+        { i(1), i(2), i(3) }
+      ),
+      fmt(
+        [[async function {}({}) {{
   {}
-}}]], { i(1), i(2), i(3) }),
-    })
+}}]],
+        { i(1), i(2), i(3) }
+      ),
+    }),
   }),
   snippet('ust', fmt('const [{}] = React.useState{}({})', { i(1), i(2), i(3) })),
-  snippet('uef', fmt([[React.useEffect(() => {{
+  snippet(
+    'uef',
+    fmt(
+      [[React.useEffect(() => {{
   {}
-}}, [])]], { i(1) })),
+}}, [])]],
+      { i(1) }
+    )
+  ),
 }
 
 local react_snippets = {
   snippet('rc', {
     c(1, {
-      fmt([[import * as React from 'react'
+      fmt(
+        [[import * as React from 'react'
 
 export function {}() {{
   return <div />{}
-}}]], { i(1), i(2) }),
-      fmt([[import * as React from 'react'
+}}]],
+        { i(1), i(2) }
+      ),
+      fmt(
+        [[import * as React from 'react'
 
 type Props = {{
   {}
@@ -94,10 +116,12 @@ type Props = {{
 
 export function {}({{{}}}: Props) {{
   return <div />{}
-}}]], { i(1), i(2), i(3), i(4) }),
-    })
+}}]],
+        { i(1), i(2), i(3), i(4) }
+      ),
+    }),
   }),
-  snippet('izod', t("import {z} from 'zod'")),
+  snippet('izod', t "import {z} from 'zod'"),
 }
 
 local merged_snippets = {}
