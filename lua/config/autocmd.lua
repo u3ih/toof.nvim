@@ -147,3 +147,38 @@ api.nvim_create_autocmd("FileType", {
 --     end
 --   end
 -- })
+
+-- Stop LSP servers once Neovim has been unfocused for a while, restart them on
+-- focus. An idle nvim (e.g. a background tmux pane) otherwise keeps ~1.5 GB of
+-- tsserver/eslint/tailwind memory alive. Needs `set -g focus-events on` in tmux.
+local lsp_idle_ms = 10 * 60 * 1000
+local lsp_idle_keep = { lua_ls = true } -- cheap, and lazydev re-attaching is noisy
+local lsp_idle_timer = assert(vim.uv.new_timer())
+local lsp_idle_stopped = false
+local lsp_idle_group = api.nvim_create_augroup("LspIdleStop", { clear = true })
+
+api.nvim_create_autocmd("FocusLost", {
+  group = lsp_idle_group,
+  callback = function()
+    lsp_idle_timer:start(lsp_idle_ms, 0, vim.schedule_wrap(function()
+      for _, client in ipairs(vim.lsp.get_clients()) do
+        if not lsp_idle_keep[client.name] then
+          client:stop()
+          lsp_idle_stopped = true
+        end
+      end
+    end))
+  end,
+})
+
+api.nvim_create_autocmd("FocusGained", {
+  group = lsp_idle_group,
+  callback = function()
+    lsp_idle_timer:stop()
+    if lsp_idle_stopped then
+      lsp_idle_stopped = false
+      -- re-run vim.lsp.enable's FileType hook so every buffer re-attaches its servers
+      pcall(vim.cmd.doautoall, "nvim.lsp.enable FileType")
+    end
+  end,
+})

@@ -1,3 +1,10 @@
+-- TypeScript/JavaScript server. Only one of the two is enabled:
+--   'tsc'   -- TypeScript 7 native server (Go, `tsc --lsp`): no node process,
+--              far less memory, one instance per monorepo
+--   'ts_ls' -- typescript-language-server + tsserver on node v24.2.0
+-- Switch back to 'ts_ls' if tsc is missing something you rely on.
+local ts_server = 'tsc'
+
 local function dedupe_ts(client, bufnr)
 	for _, c in ipairs(vim.lsp.get_clients { bufnr = bufnr }) do
 		if c.name == client.name and c.id ~= client.id then
@@ -74,6 +81,7 @@ return {
 			require('mason-tool-installer').setup({
 				ensure_installed = {
 					'prettier',
+					'eslint_d', -- one daemon shared by every nvim, run via nvim-lint/conform
 				}
 			})
 
@@ -83,9 +91,9 @@ return {
 			-- enabled by `automatic_enable` (default true) once mason has installed them.
 			require('mason-lspconfig').setup({
 				ensure_installed = {
-					'ts_ls',
+					'tsc',
+					'ts_ls', -- kept installed so switching back works offline
 					-- "solidity_ls_nomicfoundation",
-					'eslint',
 					'lua_ls',
 					'jsonls',
 					'cssls',
@@ -94,6 +102,9 @@ return {
 					'tailwindcss',
 					'rust_analyzer',
 				},
+				-- eslint-lsp costs ~300 MB per nvim; linting goes through eslint_d instead.
+				-- Excluded so an old mason install of eslint-lsp doesn't get auto-enabled.
+				automatic_enable = { exclude = { 'eslint', ts_server == 'tsc' and 'ts_ls' or 'tsc' } },
 			})
 
 			vim.lsp.config("lua_ls", {
@@ -121,6 +132,14 @@ return {
 				}
 			})
 
+			vim.lsp.config("tsc", {
+				settings = {
+					["js/ts"] = {
+						preferences = { importModuleSpecifier = "non-relative" },
+					},
+				},
+			})
+
 			vim.lsp.config("ts_ls", {
 				on_attach = function(client, bufnr)
 					dedupe_ts(client, bufnr)
@@ -129,6 +148,10 @@ return {
 					workingDirectory = { mode = "auto" },
 				},
 				init_options = {
+					-- one tsserver instead of two (the separate syntax server costs ~150 MB)
+					tsserver = { useSyntaxServer = 'never' },
+					maxTsServerMemory = 3072, -- MB heap cap; tsserver restarts past it instead of growing
+					disableAutomaticTypingAcquisition = true, -- don't fetch @types into a global cache
 					preferences = {
 						importModuleSpecifierPreference = "non-relative",
 						includeCompletionsForModuleExports = true,
@@ -142,33 +165,6 @@ return {
 					"/mason/packages/typescript-language-server/node_modules/typescript-language-server/lib/cli.mjs",
 					"--stdio"
 				}
-			})
-
-			vim.lsp.config("eslint", {
-				cmd = {
-					node_path,
-					vim.fn.stdpath("data") ..
-					"/mason/packages/eslint-lsp/node_modules/vscode-langservers-extracted/bin/vscode-eslint-language-server",
-					"--stdio"
-				},
-				settings = {
-					workingDirectory = { mode = "auto" },
-					format = { enable = true },
-					lint = { enable = true },
-					codeActionOnSave = {
-						enable = false,
-						mode = 'all',
-					},
-				},
-				on_attach = function(client, bufnr)
-					client.server_capabilities.definitionProvider = false
-					vim.api.nvim_buf_create_user_command(bufnr, "EslintFixAll", function()
-						vim.lsp.buf.code_action({
-							context = { only = { "source.fixAll.eslint" } },
-							apply = true,
-						})
-					end, { desc = "Fix all eslint errors" })
-				end,
 			})
 
 			vim.lsp.config("rust_analyzer", {

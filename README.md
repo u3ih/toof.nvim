@@ -31,7 +31,8 @@ Personal Neovim configuration built on [kickstart.nvim](https://github.com/nvim-
 │   │   ├── gitsigns.lua              # Git hunk signs
 │   │   ├── lazygit.lua               # LazyGit integration
 │   │   ├── git-diffview.lua          # Diff / merge tool
-│   │   ├── conform.lua               # Formatting (prettier, etc.)
+│   │   ├── conform.lua               # Formatting (prettier, eslint_d --fix)
+│   │   ├── nvim-lint.lua             # ESLint diagnostics via eslint_d
 │   │   ├── nvim-dap.lua              # Debugger
 │   │   ├── trouble.lua               # Diagnostics list
 │   │   ├── telescope.lua             # Fuzzy finder
@@ -68,6 +69,7 @@ Personal Neovim configuration built on [kickstart.nvim](https://github.com/nvim-
 │       ├── init.lua                  # Shared utilities
 │       ├── icons.lua                 # Icon sets
 │       ├── lsp-utils.lua             # LSP helpers (Go test toggle, etc.)
+│       ├── eslint.lua                # eslint_d root / cmd / fixed env (lint + fix)
 │       └── snippets.lua              # Snippet definitions
 └── lazy-lock.json                    # Plugin lockfile
 ```
@@ -78,18 +80,23 @@ Managed via `lsp-zero` v3 + `mason` + `mason-lspconfig`.
 
 | Language | Server |
 | :-- | :-- |
-| TypeScript / JavaScript | `ts_ls` |
+| TypeScript / JavaScript | `tsc` (TypeScript 7 native server); `ts_ls` fallback via `ts_server` in `lsp-zero.lua` |
 | Lua | `lua_ls` |
 | Rust | `rust_analyzer` (clippy checks) |
 | CSS | `cssls` |
 | JSON | `jsonls` + schemastore |
 | Tailwind | `tailwindcss` |
 | Python | `pylsp` |
-| ESLint | `eslint@4.8.0` |
+
+ESLint runs through the `eslint_d` daemon (one process shared by every nvim) instead of
+`eslint-lsp`: diagnostics via `nvim-lint`, `--fix` on save and `:EslintFixAll` via `conform.nvim`.
 
 Formatter: `prettier` via `conform.nvim`.
 
-> **Node requirement:** `ts_ls` and `eslint` use Node v24.2.0 via nvm. Install with:
+LSP servers (except `lua_ls`) are stopped after nvim has been unfocused for 10 minutes and
+restarted on focus (`lua/config/autocmd.lua`). Inside tmux this needs `set -g focus-events on`.
+
+> **Node requirement:** `ts_ls` (fallback) and `eslint_d` use Node v24.2.0 via nvm. Install with:
 > ```sh
 > nvm install 24.2.0
 > ```
@@ -135,7 +142,8 @@ Formatter: `prettier` via `conform.nvim`.
 - Neovim stable or nightly
 - `ripgrep` — Telescope live grep
 - `fd` — Telescope file finder
-- `node` v24.2.0 via nvm — `ts_ls`, `eslint`
+- `node` v24.2.0 via nvm — `ts_ls`, `eslint_d`
+- tmux `set -g focus-events on` — idle LSP shutdown
 - `git` — gitsigns, lazygit, diffview
 - A [Nerd Font](https://www.nerdfonts.com/) for icons
 

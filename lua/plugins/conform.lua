@@ -15,10 +15,12 @@ return {
 	},
 	opts = {
 		formatters_by_ft = {
-			-- ["javascript"] = biome_lsp_or_prettier, -- eslint_d too slow so i use custom cmd
-			-- ["typescript"] = "eslint_d",
-			-- ["typescriptreact"] = biome_lsp_or_prettier,
-			-- ["javascriptreact"] = biome_lsp_or_prettier,
+			-- eslint --fix on save (replaces eslint-lsp formatting); falls back to ts_ls
+			-- formatting via lsp_format = "fallback" when the project has no eslint config
+			["javascript"] = { "eslint_d" },
+			["javascriptreact"] = { "eslint_d" },
+			["typescript"] = { "eslint_d" },
+			["typescriptreact"] = { "eslint_d" },
 			["css"] = { "prettier", stop_after_first = true },
 			["scss"] = { "prettier", stop_after_first = true },
 			["less"] = { "prettier", stop_after_first = true },
@@ -31,6 +33,23 @@ return {
 			-- ["lua"] = { "lua_ls" },
 		},
 		formatters = {
+			eslint_d = {
+				condition = function(_, ctx)
+					return require("utils.eslint").root(ctx.buf) ~= nil
+				end,
+				-- conform merges `env` into nvim's, so wrap with `env -i` to get the same
+				-- fixed environment nvim-lint uses (see utils/eslint.lua)
+				command = "env",
+				args = function(_, ctx)
+					local eslint = require("utils.eslint")
+					local argv = eslint.env_argv()
+					vim.list_extend(argv, { eslint.cmd(eslint.root(ctx.buf) or ctx.dirname), "--fix-to-stdout", "--stdin", "--stdin-filename", ctx.filename })
+					return argv
+				end,
+				cwd = function(_, ctx)
+					return require("utils.eslint").root(ctx.buf)
+				end,
+			},
 			prettier = {
 				-- `root_has_file` was renamed to `root_file`. It returns a (self, ctx)
 				-- function, so forward both args. The require has to stay inside the
@@ -59,66 +78,18 @@ return {
 		-- 		return client.name == 'eslint'
 		-- 	end,
 		-- },
-		format_after_save = function(bufnr)
-			local eslint_client = vim.lsp.get_clients({ bufnr = bufnr, name = 'eslint' })[1]
-			-- local biome_lsp = vim.lsp.get_clients({
-			-- 	bufnr = bufnr,
-			-- 	name = "biome",
-			-- })[1]
-
-			if eslint_client then
-				local eslint_diag_ns = vim.lsp.diagnostic.get_namespace(eslint_client.id);
-
-				local diag = vim.diagnostic.count(
-					bufnr,
-					{
-						namespace = eslint_diag_ns,
-						severity = {
-							vim.diagnostic.severity.ERROR,
-						}
-					}
-				)
-
-				if #diag > 0 then
-					vim.cmd('EslintFixAll')
-					return
-				end
-			end
-			--
-			-- if biome_lsp then
-			-- 	local biome_diag_ns = vim.lsp.diagnostic.get_namespace(biome_lsp.id);
-			--
-			-- 	local diag = vim.diagnostic.count(
-			-- 		bufnr,
-			-- 		{
-			-- 			namespace = biome_diag_ns,
-			-- 			severity = {
-			-- 				vim.diagnostic.severity.ERROR,
-			-- 			}
-			-- 		}
-			-- 	)
-			--
-			-- 	if #diag > 0 then
-			-- 		vim.cmd('!npx @biomejs/biome check --write %')
-			-- 		return
-			-- 	end
-			-- end
-
-			local function on_format(err)
-				-- if err and err:match("timeout$") then
-				-- 	slow_format_filetypes[vim.bo[bufnr].filetype] = true
-				-- end
-			end
-
-			return {
-				lsp_format = "fallback",
-				timeout_ms = 500,
-			}, on_format
-		end
+		format_after_save = {
+			lsp_format = "fallback",
+		},
 	},
 
 	init = function()
 		-- If you want the formatexpr, here is the place to set it
 		vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
+
+		-- was provided by eslint-lsp; kept for <leader>fe
+		vim.api.nvim_create_user_command("EslintFixAll", function()
+			require("conform").format({ formatters = { "eslint_d" }, async = true })
+		end, { desc = "Fix all eslint errors" })
 	end,
 }
