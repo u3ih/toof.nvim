@@ -80,7 +80,7 @@ Managed via `lsp-zero` v3 + `mason` + `mason-lspconfig`.
 
 | Language | Server |
 | :-- | :-- |
-| TypeScript / JavaScript | `tsc` (TypeScript 7 native server); `ts_ls` fallback via `ts_server` in `lsp-zero.lua` |
+| TypeScript / JavaScript | `ts_ls`; TypeScript 7 native `tsc` selectable via `ts_server` in `lsp-zero.lua` |
 | Lua | `lua_ls` |
 | Rust | `rust_analyzer` (clippy checks) |
 | CSS | `cssls` |
@@ -96,7 +96,7 @@ Formatter: `prettier` via `conform.nvim`.
 LSP servers (except `lua_ls`) are stopped after nvim has been unfocused for 10 minutes and
 restarted on focus (`lua/config/autocmd.lua`). Inside tmux this needs `set -g focus-events on`.
 
-> **Node requirement:** `ts_ls` (fallback) and `eslint_d` use Node v24.2.0 via nvm. Install with:
+> **Node requirement:** `ts_ls` and `eslint_d` use Node v24.2.0 via nvm. Install with:
 > ```sh
 > nvm install 24.2.0
 > ```
