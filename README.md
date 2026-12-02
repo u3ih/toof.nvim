@@ -150,6 +150,9 @@ mv ~/.config/nvim ~/.config/nvim.bak
 # Clone
 git clone <your-repo-url> ~/.config/nvim
 
+# Enable the stylua pre-commit hook (git never enables repo hooks on its own)
+git -C ~/.config/nvim config core.hooksPath .githooks
+
 # Start Neovim — lazy.nvim installs plugins automatically
 nvim
 ```
