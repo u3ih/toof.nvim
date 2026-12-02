@@ -39,11 +39,7 @@ Personal Neovim configuration built on [kickstart.nvim](https://github.com/nvim-
 │   │   ├── nvim-spectre.lua          # Project-wide search/replace
 │   │   ├── refactoring.lua           # Refactoring tools
 │   │   ├── react-extract.lua         # React component extraction
-│   │   ├── copilot.lua               # GitHub Copilot
-│   │   ├── claude-code.lua           # Claude Code integration
-│   │   ├── codecompanion.lua         # CodeCompanion AI
-│   │   ├── chatgpt.lua               # ChatGPT integration
-│   │   ├── gemini-ai.lua             # Gemini AI integration
+│   │   ├── claude-code.lua           # Claude Code IDE integration (claudecode.nvim)
 │   │   ├── colorschemes.lua          # Theme plugins
 │   │   ├── transparent.lua           # Transparency support
 │   │   ├── indent-blankline.lua      # Indent guides
@@ -122,6 +118,12 @@ restarted on focus (`lua/config/autocmd.lua`). Inside tmux this needs `set -g fo
 | `<leader>qf` | Code action |
 | `<leader>cfn` / `<leader>cfp` | Copy filename / filepath |
 | `<leader>cF` | Sidekick: send file to CLI |
+| `<C-,>` | Toggle Claude Code terminal |
+| `<leader>cC` / `<leader>cV` / `<leader>cr` | Claude Code: continue / verbose / resume |
+| `<leader>cb` | Claude: add current buffer to context |
+| `<leader>cc` | Claude: send selection (visual) / add file (neo-tree, oil) |
+| `<leader>cy` / `<leader>cn` | Claude: accept / deny proposed diff |
+| `<leader>gD` | Diffview: working tree vs HEAD |
 | `<leader>P` | Pets: `n` new, `c` pick, `l` list, `k` release, `K` release all, `p` pause, `h` hide, `s` sleep |
 | `gnn` | Start treesitter incremental selection |
 | `+` / `_` (visual) | Grow / shrink treesitter selection |

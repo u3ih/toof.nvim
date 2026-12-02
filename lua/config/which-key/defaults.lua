@@ -68,6 +68,7 @@ return {
 	{ "<leader>g",   group = "Git" },
 	{ "<leader>gR",  "<cmd>lua require 'gitsigns'.reset_buffer()<cr>",                             desc = "Reset Buffer" },
 	{ "<leader>gd",  "<cmd>DiffviewFileHistory %<cr>",                                             desc = "Git Diff" },
+	{ "<leader>gD",  "<cmd>DiffviewOpen<cr>",                                                      desc = "Git Diff (working tree)" },
 	{ "<leader>gg",  "<cmd>:LazyGit<cr>",                                                          desc = "Lazygit" },
 	{ "<leader>gj",  "<cmd>lua require 'gitsigns'.next_hunk({navigation_message = false})<cr>",    desc = "Next Hunk" },
 	{ "<leader>gk",  "<cmd>lua require 'gitsigns'.prev_hunk({navigation_message = false})<cr>",    desc = "Prev Hunk" },

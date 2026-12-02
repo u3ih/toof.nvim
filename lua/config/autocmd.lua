@@ -182,3 +182,15 @@ api.nvim_create_autocmd("FocusGained", {
     end
   end,
 })
+
+-- Pick up edits made by AI agents (Claude Code in a terminal split or another tmux
+-- pane). 'autoread' only reloads when something runs :checktime, and focus stays
+-- inside nvim while Claude runs in its own split.
+api.nvim_create_autocmd({ "FocusGained", "BufEnter", "TermLeave", "CursorHold" }, {
+  group = api.nvim_create_augroup("AgentCheckTime", { clear = true }),
+  callback = function()
+    if vim.fn.mode() ~= "c" and vim.fn.getcmdwintype() == "" then
+      vim.cmd.checktime()
+    end
+  end,
+})
