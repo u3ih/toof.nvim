@@ -35,18 +35,15 @@ return {
       { 'WhoIsSethDaniel/mason-tool-installer.nvim' },
     },
     config = function()
-      -- Helper function to check node version
-      local function check_node_version()
-        local node_path = vim.fn.expand '$HOME' .. '/.nvm/versions/node/v24.2.0/bin/node'
-        if vim.fn.filereadable(node_path) == 0 then
-          vim.notify('Node v24.2.0 not found at ' .. node_path, vim.log.levels.ERROR)
-          vim.notify 'Please install nvm, node v24.2.0 to use eslint, ts_ls'
-          return false, node_path
+      -- ts_ls is pinned to node v24.2.0 from nvm; without it, fall back to the
+      -- `node` on PATH so TS still works on a machine set up differently.
+      local node_path = vim.fn.expand '$HOME' .. '/.nvm/versions/node/v24.2.0/bin/node'
+      if vim.fn.filereadable(node_path) == 0 then
+        if ts_server == 'ts_ls' then
+          vim.notify('node v24.2.0 not found at ' .. node_path .. ', ts_ls uses `node` from PATH (nvm install 24.2.0)', vim.log.levels.WARN)
         end
-        return true, node_path
+        node_path = 'node'
       end
-
-      local node_version_ok, node_path = check_node_version()
 
       -- completion capabilities (snippets, resolve, etc.) for every server
       vim.lsp.config('*', { capabilities = require('blink.cmp').get_lsp_capabilities() })

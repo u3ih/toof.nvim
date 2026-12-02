@@ -83,7 +83,7 @@ Formatter: `prettier` via `conform.nvim`.
 LSP servers (except `lua_ls`) are stopped after nvim has been unfocused for 10 minutes and
 restarted on focus (`lua/config/autocmd.lua`). Inside tmux this needs `set -g focus-events on`.
 
-> **Node requirement:** `ts_ls` and `eslint_d` use Node v24.2.0 via nvm. Install with:
+> **Node requirement:** `ts_ls` and `eslint_d` use Node v24.2.0 via nvm (without it they fall back to `node` on PATH). Install with:
 > ```sh
 > nvm install 24.2.0
 > ```

@@ -91,7 +91,7 @@ Skip README updates for internal refactors (renaming variables, reformatting, ch
 ```
 ~/.nvm/versions/node/v24.2.0/bin/node
 ```
-If that path is missing, `ts_ls` fails with an `ERROR` notification (`eslint_d` falls back to the `node` on PATH). Install with:
+If that path is missing, both fall back to the `node` on PATH (`ts_ls` shows a `WARN` notification). Install with:
 ```sh
 nvm install 24.2.0
 ```
