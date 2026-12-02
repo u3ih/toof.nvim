@@ -38,7 +38,9 @@ stylua --check lua/
 
 **LSP setup** (`lua/plugins/lsp-zero.lua`):
 - Uses `lsp-zero` v3 as glue between `mason`, `mason-lspconfig`, and `nvim-lspconfig`.
-- `ts_ls` and `eslint` require Node **v24.2.0** at `~/.nvm/versions/node/v24.2.0/bin/node` — hardcoded path.
+- `ts_ls` requires Node **v24.2.0** at `~/.nvm/versions/node/v24.2.0/bin/node` — hardcoded path.
+- No `eslint` LSP (excluded from `automatic_enable`): ESLint runs via the `eslint_d` daemon — `lua/plugins/nvim-lint.lua` for diagnostics, `conform.lua` for `--fix` / `:EslintFixAll`. Both spawn it with the fixed env from `lua/utils/eslint.lua`; eslint_d restarts its daemon whenever the env hash changes, so don't spawn it with nvim's raw env.
+- Idle LSP shutdown (FocusLost 10 min → stop, FocusGained → `doautoall nvim.lsp.enable FileType`) lives in `config/autocmd.lua`.
 - `rust_analyzer` configured with clippy checks and proc-macro support.
 - Duplicate `ts_ls` clients on the same buffer are killed via the `dedupe_ts` helper.
 
@@ -78,11 +80,11 @@ Skip README updates for internal refactors (renaming variables, reformatting, ch
 
 ## Node version requirement
 
-`ts_ls` and `eslint-lsp` launch via hardcoded absolute path:
+`ts_ls` launches via, and `eslint_d` runs with PATH pointing at, this node:
 ```
 ~/.nvm/versions/node/v24.2.0/bin/node
 ```
-If that path is missing, both servers fail silently with an `ERROR` notification. Install with:
+If that path is missing, `ts_ls` fails with an `ERROR` notification (`eslint_d` falls back to the `node` on PATH). Install with:
 ```sh
 nvm install 24.2.0
 ```

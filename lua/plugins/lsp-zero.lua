@@ -74,6 +74,7 @@ return {
 			require('mason-tool-installer').setup({
 				ensure_installed = {
 					'prettier',
+					'eslint_d', -- one daemon shared by every nvim, run via nvim-lint/conform
 				}
 			})
 
@@ -85,7 +86,6 @@ return {
 				ensure_installed = {
 					'ts_ls',
 					-- "solidity_ls_nomicfoundation",
-					'eslint',
 					'lua_ls',
 					'jsonls',
 					'cssls',
@@ -94,6 +94,9 @@ return {
 					'tailwindcss',
 					'rust_analyzer',
 				},
+				-- eslint-lsp costs ~300 MB per nvim; linting goes through eslint_d instead.
+				-- Excluded so an old mason install of eslint-lsp doesn't get auto-enabled.
+				automatic_enable = { exclude = { 'eslint' } },
 			})
 
 			vim.lsp.config("lua_ls", {
@@ -129,6 +132,10 @@ return {
 					workingDirectory = { mode = "auto" },
 				},
 				init_options = {
+					-- one tsserver instead of two (the separate syntax server costs ~150 MB)
+					tsserver = { useSyntaxServer = 'never' },
+					maxTsServerMemory = 3072, -- MB heap cap; tsserver restarts past it instead of growing
+					disableAutomaticTypingAcquisition = true, -- don't fetch @types into a global cache
 					preferences = {
 						importModuleSpecifierPreference = "non-relative",
 						includeCompletionsForModuleExports = true,
@@ -142,33 +149,6 @@ return {
 					"/mason/packages/typescript-language-server/node_modules/typescript-language-server/lib/cli.mjs",
 					"--stdio"
 				}
-			})
-
-			vim.lsp.config("eslint", {
-				cmd = {
-					node_path,
-					vim.fn.stdpath("data") ..
-					"/mason/packages/eslint-lsp/node_modules/vscode-langservers-extracted/bin/vscode-eslint-language-server",
-					"--stdio"
-				},
-				settings = {
-					workingDirectory = { mode = "auto" },
-					format = { enable = true },
-					lint = { enable = true },
-					codeActionOnSave = {
-						enable = false,
-						mode = 'all',
-					},
-				},
-				on_attach = function(client, bufnr)
-					client.server_capabilities.definitionProvider = false
-					vim.api.nvim_buf_create_user_command(bufnr, "EslintFixAll", function()
-						vim.lsp.buf.code_action({
-							context = { only = { "source.fixAll.eslint" } },
-							apply = true,
-						})
-					end, { desc = "Fix all eslint errors" })
-				end,
 			})
 
 			vim.lsp.config("rust_analyzer", {
