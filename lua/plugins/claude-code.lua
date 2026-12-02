@@ -1,76 +1,44 @@
+-- Claude Code IDE integration: runs the same WebSocket/MCP server as the VS Code
+-- extension, so Claude sees the current selection, open file and diagnostics, and
+-- proposes edits as native diffs. A `claude` started in another tmux pane can
+-- attach with `/ide`, which is why the server starts at VeryLazy instead of on
+-- first keypress.
 return {
-	"greggh/claude-code.nvim",
-	enabled = true,
-	cmd = { "ClaudeCode", "ClaudeCodeContinue", "ClaudeCodeResume", "ClaudeCodeVerbose" },
-	-- stubs only: setup() below replaces them with the plugin's own mappings on load
-	keys = {
-		{ "<C-,>",      "<cmd>ClaudeCode<cr>",         mode = { "n", "t" }, desc = "Claude Code" },
-		{ "<leader>cC", "<cmd>ClaudeCodeContinue<cr>", desc = "Claude Code (continue)" },
-		{ "<leader>cV", "<cmd>ClaudeCodeVerbose<cr>",  desc = "Claude Code (verbose)" },
-	},
-	dependencies = {
-		"nvim-lua/plenary.nvim", -- Required for git operations
-	},
-	config = function()
-		require("claude-code").setup({
-			window = {
-				split_ratio = 0.3,  -- Percentage of screen for the terminal window (height for horizontal, width for vertical splits)
-				position = "vertical", -- Position of the window: "botright", "topleft", "vertical", "float", etc.
-				enter_insert = true, -- Whether to enter insert mode when opening Claude Code
-				hide_numbers = true, -- Hide line numbers in the terminal window
-				hide_signcolumn = true, -- Hide the sign column in the terminal window
+  'coder/claudecode.nvim',
+  event = 'VeryLazy',
+  opts = {
+    git_repo_cwd = true,
+    terminal = {
+      provider = 'native',
+      split_side = 'right',
+      split_width_percentage = 0.3,
+    },
+    diff_opts = { layout = 'vertical' },
+  },
+  config = function(_, opts)
+    require('claudecode').setup(opts)
 
-				-- Floating window configuration (only applies when position = "float")
-				float = {
-					width = "90%", -- Take up 90% of the editor width
-					height = "90%", -- Take up 90% of the editor height
-					row = "center", -- Center vertically
-					col = "center", -- Center horizontally
-					relative = "editor",
-					border = "double", -- Use double border style
-				},
-			},
-			-- File refresh settings
-			refresh = {
-				enable = true,         -- Enable file change detection
-				updatetime = 100,      -- updatetime when Claude Code is active (milliseconds)
-				timer_interval = 1000, -- How often to check for file changes (milliseconds)
-				show_notifications = true, -- Show notification when files are reloaded
-			},
-			-- Git project settings
-			git = {
-				use_git_root = true, -- Set CWD to git root when opening Claude Code (if in git project)
-			},
-			-- Shell-specific settings
-			shell = {
-				separator = '&&', -- Command separator used in shell commands
-				pushd_cmd = 'pushd', -- Command to push directory onto stack (e.g., 'pushd' for bash/zsh, 'enter' for nushell)
-				popd_cmd = 'popd', -- Command to pop directory from stack (e.g., 'popd' for bash/zsh, 'exit' for nushell)
-			},
-			-- Command settings
-			command = "claude", -- Command used to launch Claude Code
-			-- Command variants
-			command_variants = {
-				-- Conversation management
-				continue = "--continue", -- Resume the most recent conversation
-				resume = "--resume", -- Display an interactive conversation picker
-
-				-- Output options
-				verbose = "--verbose", -- Enable verbose logging with full turn-by-turn output
-			},
-			-- Keymaps
-			keymaps = {
-				toggle = {
-					normal = "<C-,>",    -- Normal mode keymap for toggling Claude Code, false to disable
-					terminal = "<C-,>",  -- Terminal mode keymap for toggling Claude Code, false to disable
-					variants = {
-						continue = "<leader>cC", -- Normal mode keymap for Claude Code with continue flag
-						verbose = "<leader>cV", -- Normal mode keymap for Claude Code with verbose flag
-					},
-				},
-				window_navigation = true, -- Enable window navigation keymaps (<C-h/j/k/l>)
-				scrolling = true,     -- Enable scrolling keymaps (<C-f/b>) for page up/down
-			}
-		})
-	end
+    -- Window navigation out of the Claude terminal. Only <C-h>/<C-l>: Claude's
+    -- prompt uses <C-j> for newline.
+    vim.api.nvim_create_autocmd('FileType', {
+      group = vim.api.nvim_create_augroup('ClaudeCodeTerminal', { clear = true }),
+      pattern = 'claudecode',
+      callback = function(args)
+        local nav = require 'nvim-tmux-navigation'
+        vim.keymap.set('t', '<C-h>', nav.NvimTmuxNavigateLeft, { buffer = args.buf, desc = 'Tmux/window left' })
+        vim.keymap.set('t', '<C-l>', nav.NvimTmuxNavigateRight, { buffer = args.buf, desc = 'Tmux/window right' })
+      end,
+    })
+  end,
+  keys = {
+    { '<C-,>', '<cmd>ClaudeCode<cr>', mode = { 'n', 't' }, desc = 'Claude Code' },
+    { '<leader>cC', '<cmd>ClaudeCode --continue<cr>', desc = 'Claude Code (continue)' },
+    { '<leader>cV', '<cmd>ClaudeCode --verbose<cr>', desc = 'Claude Code (verbose)' },
+    { '<leader>cr', '<cmd>ClaudeCode --resume<cr>', desc = 'Claude Code (resume)' },
+    { '<leader>cb', '<cmd>ClaudeCodeAdd %<cr>', desc = 'Claude: add buffer' },
+    { '<leader>cc', '<cmd>ClaudeCodeSend<cr>', mode = 'x', desc = 'Claude: send selection' },
+    { '<leader>cc', '<cmd>ClaudeCodeTreeAdd<cr>', ft = { 'neo-tree', 'oil' }, desc = 'Claude: add file' },
+    { '<leader>cy', '<cmd>ClaudeCodeDiffAccept<cr>', desc = 'Claude: accept diff' },
+    { '<leader>cn', '<cmd>ClaudeCodeDiffDeny<cr>', desc = 'Claude: deny diff' },
+  },
 }

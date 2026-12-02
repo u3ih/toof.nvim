@@ -41,86 +41,6 @@ return {
 				"hrsh7th/cmp-buffer",
 				"https://codeberg.org/FelipeLema/cmp-async-path.git"
 			},
-			{
-				"zbirenbaum/copilot-cmp",
-				-- follows copilot.lua, which is disabled in plugins/copilot.lua.
-				-- flip both back on together, or the `copilot` cmp source is inert.
-				enabled = false,
-				dependencies = { "copilot.lua" },
-				event = { "InsertEnter", "LspAttach" },
-				config = function()
-					-- require("copilot_cmp").setup()
-					-- attach cmp source whenever copilot attaches
-					-- fixes lazy-loading issues with the copilot cmp source
-					vim.api.nvim_create_autocmd("LspAttach", {
-						callback = function(args)
-							local buffer = args.buf ---@type number
-							local client = vim.lsp.get_client_by_id(args.data.client_id)
-							if client and (not "copilot" or client.name == "copilot") then
-								return require("copilot_cmp")._on_insert_enter(client, buffer)
-							end
-						end,
-					})
-					local cmp = require "cmp"
-					local current_sources = cmp.get_config().sources or {}
-					table.insert(current_sources, {
-						name = "copilot",
-						priority = 100,
-					})
-					cmp.setup {
-						sources = current_sources,
-					}
-				end,
-			},
-			{
-				'milanglacier/minuet-ai.nvim',
-				enabled = false,
-				dependencies = { 'nvim-lua/plenary.nvim' },
-				config = function()
-					require('minuet').setup {
-						auto_trigger_ft = {},
-						keymap = {
-							-- accept whole completion
-							accept = '<A-A>',
-							-- accept one line
-							accept_line = '<A-a>',
-							-- accept n lines (prompts for number)
-							-- e.g. "A-z 2 CR" will accept 2 lines
-							accept_n_lines = '<A-z>',
-							-- Cycle to prev completion item, or manually invoke completion
-							prev = '<A-[>',
-							-- Cycle to next completion item, or manually invoke completion
-							next = '<A-]>',
-							dismiss = '<A-e>',
-						},
-						provider = 'gemini',
-						provider_options = {
-							gemini = {
-								-- model = 'gemini-2.0-flash',
-								model = 'gemini-1.5-flash', -- 'gemini-2.0-flash' is also fine if available
-								stream = true,
-								api_key = 'GEMINI_API_KEY',
-							},
-							-- openai_compatible = {
-							-- 	-- good
-							-- 	api_key = 'GEMINI_API_KEY', -- will read the environment variable GEMINI_API_KEY
-							-- }
-						}
-					}
-				end,
-			},
-			{
-				"Exafunction/windsurf.nvim",
-				enabled = false,
-				dependencies = {
-					"nvim-lua/plenary.nvim",
-				},
-				config = function()
-					require("codeium").setup({
-						enable_cmp_source = true,
-					})
-				end
-			},
 		},
 		config = function()
 			require('lsp-zero.cmp').extend({})
@@ -148,16 +68,6 @@ return {
 						local kind_icon = lspkind.presets.default[vim_item.kind] or ""
 						vim_item.kind = kind_icon .. " " .. vim_item.kind
 
-						if entry.source.name == "copilot" then
-							vim_item.kind = icons.git.Octoface
-							vim_item.kind_hl_group = "CmpItemKindCopilot"
-						end
-
-						if entry.source.name == "codeium" then
-							vim_item.kind = icons.ui.Codeium
-							vim_item.kind_hl_group = "CmpItemKindCodeium"
-						end
-
 						if entry.source.name == "crates" then
 							vim_item.kind = icons.misc.Package
 							vim_item.kind_hl_group = "CmpItemKindCrate"
@@ -176,7 +86,6 @@ return {
 							luasnip = "(Snippet)",
 							buffer = "(Buffer)",
 							tmux = "(TMUX)",
-							copilot = "(Copilot)",
 							treesitter = "(TreeSitter)",
 						})[entry.source.name]
 						-- Remove show duplicate completion
@@ -232,7 +141,6 @@ return {
 					-- { name = "emoji" },
 					-- { name = "crates" },
 					-- { name = "tmux" },
-					-- { name = "minuet" },
 				},
 				mapping = {
 					['<Tab>'] = cmp_action.luasnip_supertab(),
